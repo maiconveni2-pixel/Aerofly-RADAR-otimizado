@@ -1615,7 +1615,17 @@ final class Overlay {
         efb.getSettings().setDomStorageEnabled(true);
         efb.getSettings().setUseWideViewPort(true);
         efb.getSettings().setLoadWithOverviewMode(true);
+        efb.getSettings().setSupportZoom(false);
         efb.setWebViewClient(new android.webkit.WebViewClient() {
+            // the controller radar draws all its buttons before it is ready: keep it hidden until then
+            @Override public void onPageStarted(final android.webkit.WebView v, String url, android.graphics.Bitmap icon) {
+                boolean radar = url.startsWith(BuildConfig.SERVER_URL + "/atc");
+                v.setAlpha(radar ? 0f : 1f);
+                if (radar) v.postDelayed(new Runnable() { @Override public void run() { v.setAlpha(1f); } }, 6000);   // never stay hidden
+            }
+            @Override public void onPageFinished(final android.webkit.WebView v, String url) {
+                v.postDelayed(new Runnable() { @Override public void run() { v.setAlpha(1f); } }, 500);
+            }
             @Override public void doUpdateVisitedHistory(android.webkit.WebView v, String url, boolean reload) {
                 efbFora = !url.startsWith(BuildConfig.SERVER_URL + "/efb");
                 if (keyRow != null && page == 0) keyRow.setVisibility(efbFora ? View.VISIBLE : View.GONE);
@@ -1986,6 +1996,8 @@ final class Overlay {
         if (efbWeb != null) { if (e) efbWeb.onResume(); else efbWeb.onPause(); }   // folded: stop drawing the tablet page
         h.removeCallbacks(tick);
         if (e) h.postDelayed(tick, 1000);
+        // lay the tablet out before showing it: otherwise the compact buttons flash first and the page is resized twice
+        if (e && big) { if (!tabletOn) page = 0; arrangeRadio(); refresh(); }
         bubble.setVisibility(e ? View.GONE : View.VISIBLE);
         panel.setVisibility(e ? View.VISIBLE : View.GONE);
         loadPos();
