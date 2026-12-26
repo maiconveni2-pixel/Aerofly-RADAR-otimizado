@@ -187,6 +187,10 @@ final class Overlay {
                 atisOpen = false;
                 if (swayAnim != null) { swayAnim.cancel(); swayAnim = null; }
                 if (mini != null) { mini.destroy(); mini = null; }
+                if (efbWeb != null) {   // free the tablet page, it was kept in memory after the window closed
+                    if (homePane != null) homePane.removeView(efbWeb);
+                    efbWeb.destroy(); efbWeb = null; efbUrl = "";
+                }
                 if (micRec) { micRec = false; if (micLive) LiveVoice.stopTx(); else Mic.stop(); }
                 try { ctx.unregisterComponentCallbacks(cfgCb); } catch (Exception ignored) { }
                 if (root != null) { try { wm.removeView(root); } catch (Exception ignored) { } root = null; }
@@ -1979,6 +1983,7 @@ final class Overlay {
         if (!e) endTyping();
         expanded = e;
         if (!e && mini != null) mini.stop();
+        if (efbWeb != null) { if (e) efbWeb.onResume(); else efbWeb.onPause(); }   // folded: stop drawing the tablet page
         h.removeCallbacks(tick);
         if (e) h.postDelayed(tick, 1000);
         bubble.setVisibility(e ? View.GONE : View.VISIBLE);

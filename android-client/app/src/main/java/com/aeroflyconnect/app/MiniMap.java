@@ -38,6 +38,10 @@ final class MiniMap {
         }
     };
 
+    /** A hidden map is released after this long, to give the memory back to the sim. */
+    private static final long FREE_AFTER_MS = 60000;
+    private final Runnable free = new Runnable() { @Override public void run() { destroy(); } };
+
     MiniMap(Context ctx, int heightPx, float radiusPx) {
         this.ctx = ctx;
         holder = new FrameLayout(ctx);
@@ -155,6 +159,7 @@ final class MiniMap {
     void start() {
         if (running) return;
         running = true;
+        h.removeCallbacks(free);
         PilotService.miniShown = true;
         trafficPushed = 0; lastOwn = "";
         create();
@@ -175,10 +180,15 @@ final class MiniMap {
             web.evaluateJavascript("window.setActive&&window.setActive(false)", null);
         }
         if (web != null) web.onPause();   // hidden map: no rendering at all
+        h.postDelayed(free, FREE_AFTER_MS);
     }
 
     void destroy() {
         stop();
+        h.removeCallbacks(free);
+        ready = false; failed = false; lastOwn = ""; trafficPushed = 0;
+        note.setText(Api.t(ctx, "Loading map...", "Carregando mapa..."));
+        note.setVisibility(View.VISIBLE);
         if (web != null) {
             try { holder.removeView(web); web.destroy(); } catch (Exception ignored) { }
             web = null;

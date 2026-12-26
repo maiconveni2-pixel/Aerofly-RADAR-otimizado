@@ -1512,7 +1512,20 @@ public class MainActivity extends Activity {
             for (int i = 0; i < extra.length; i++)
                 Api.setField(this, EXTRA_KEYS[i], extra[i].getText().toString().trim());
             startForegroundService(new Intent(this, PilotService.class));
+            askUnrestrictedBattery();
         }
+    }
+
+    /** Asks once to be left out of battery saving, so Android is less likely to stop the upload in the background. */
+    private void askUnrestrictedBattery() {
+        android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+        android.content.SharedPreferences sp = getSharedPreferences("battery", MODE_PRIVATE);
+        if (pm.isIgnoringBatteryOptimizations(getPackageName()) || sp.getBoolean("asked", false)) return;
+        sp.edit().putBoolean("asked", true).apply();
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    android.net.Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) { }
     }
 
     private void startTicker() {

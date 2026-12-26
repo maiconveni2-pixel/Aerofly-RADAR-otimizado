@@ -123,6 +123,7 @@ public class MapActivity extends Activity {
         super.onStart();
         PilotService.mapShown = true; PilotService.refreshNotif(this);
         trafficPushed = 0; lastOwnJs = "";
+        web.onResume();
         pushOwnTrace();
         web.evaluateJavascript("window.setActive&&window.setActive(true)", null);
         // Push our own plane (from the sim link) into the page once a second.
@@ -141,6 +142,7 @@ public class MapActivity extends Activity {
         ui.removeCallbacks(feed);
         web.evaluateJavascript("window.saveTrails&&window.saveTrails()", null);
         web.evaluateJavascript("window.setActive&&window.setActive(false)", null);   // hidden: no polling
+        web.onPause();   // and no drawing
         super.onStop();
     }
 
