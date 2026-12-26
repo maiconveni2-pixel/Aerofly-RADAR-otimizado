@@ -55,8 +55,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        CrashLog.install(this);
         pad = (int) (24 * getResources().getDisplayMetrics().density);
         showStart();
+        CrashLog.show(this);
     }
 
     @Override
