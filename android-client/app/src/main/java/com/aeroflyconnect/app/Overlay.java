@@ -2000,10 +2000,25 @@ final class Overlay {
         b.setTextColor(on ? Ui.TXT : Ui.DIM);
     }
 
+    /** Folded for a minute: unload the tablet page to give its memory back. It is built again on the next opening. */
+    private final Runnable freeEfb = new Runnable() {
+        @Override public void run() {
+            if (expanded || efbWeb == null || homePane == null) return;
+            if (homePane.getParent() instanceof ViewGroup) ((ViewGroup) homePane.getParent()).removeView(homePane);
+            homePane.removeView(efbWeb);
+            efbWeb.destroy();
+            efbWeb = null; homePane = null; homeInfo = null;
+            efbUrl = ""; efbFora = false; efbFalhou = false;
+            arranged = -1;   // makes arrangeRadio() build the page again
+        }
+    };
+
     private void setExpanded(boolean e) {
         if (root == null) return;
         if (!e) endTyping();
         expanded = e;
+        h.removeCallbacks(freeEfb);
+        if (!e) h.postDelayed(freeEfb, 60000);
         if (!e && mini != null) mini.stop();
         if (efbWeb != null) { if (e) efbWeb.onResume(); else efbWeb.onPause(); }   // folded: stop drawing the tablet page
         h.removeCallbacks(tick);
