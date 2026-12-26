@@ -1615,7 +1615,19 @@ final class Overlay {
         efb.getSettings().setDomStorageEnabled(true);
         efb.getSettings().setUseWideViewPort(true);
         efb.getSettings().setLoadWithOverviewMode(true);
-        efb.getSettings().setSupportZoom(false);
+        // pinch to zoom; a few seconds after the last touch the page goes back to its normal size
+        efb.getSettings().setSupportZoom(true);
+        efb.getSettings().setBuiltInZoomControls(true);
+        efb.getSettings().setDisplayZoomControls(false);
+        final Runnable unzoom = new Runnable() { @Override public void run() { if (efbWeb != null) efbWeb.zoomBy(0.02f); } };
+        efb.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                int a = e.getActionMasked();
+                if (a == MotionEvent.ACTION_DOWN) h.removeCallbacks(unzoom);
+                else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) h.postDelayed(unzoom, 4000);
+                return false;   // the page still gets the touch
+            }
+        });
         efb.setWebViewClient(new android.webkit.WebViewClient() {
             // the controller radar draws all its buttons before it is ready: keep it hidden until then
             @Override public void onPageStarted(final android.webkit.WebView v, String url, android.graphics.Bitmap icon) {

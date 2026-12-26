@@ -1497,6 +1497,14 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, Api.t(this, "Timeout - you can fly again in ", "Tempo de espera - você poderá voar em ") + Api.mmss(crashLeft) + (Api.crashNote(this).isEmpty() ? "" : "\n" + Api.crashNote(this)), Toast.LENGTH_LONG).show();
                 return;
             }
+            // the talk button needs the microphone before the flight starts; asked once, a refusal does not block the flight
+            android.content.SharedPreferences mp = getSharedPreferences("mic", MODE_PRIVATE);
+            if (Api.voiceOn(this) && !Mic.permitted(this) && !mp.getBoolean("asked", false)) {
+                mp.edit().putBoolean("asked", true).apply();
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS}, 4);
+                Toast.makeText(this, Api.t(this, "Answer the microphone request, then tap start again.", "Responda o pedido do microfone e toque em iniciar de novo."), Toast.LENGTH_LONG).show();
+                return;
+            }
             if (Build.VERSION.SDK_INT >= 33
                     && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
