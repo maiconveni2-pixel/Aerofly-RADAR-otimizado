@@ -949,7 +949,8 @@ final class Overlay {
             }
             ctxView.setPadding(0, dp(3), 0, 0);
         }
-        if (arranged == (big ? 1 : 0)) return;
+        // the tablet page may have been unloaded: build it again, but only once the window is open
+        if (arranged == (big ? 1 : 0) && !(big && expanded && homePane == null)) return;
         arranged = big ? 1 : 0;
         View[] all = { logCard, menuCard, evView, freqBox, chatRow, flightPane, homePane, checkPane, colL, colR };
         for (View v : all) if (v != null && v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) v.getParent()).removeView(v);
@@ -970,8 +971,8 @@ final class Overlay {
             // uma coluna, como o HOME: frequência, conversa, mensagem e pedidos ao ATC
             radioPane.setOrientation(LinearLayout.VERTICAL);
             panel.addView(flightPane);
-            if (homePane == null) buildHome();
-            if (homePane.getParent() == null) panel.addView(homePane);
+            if (homePane == null && expanded) { buildHome(); fitBig = !big; }   // fitBig: size the new page again
+            if (homePane != null && homePane.getParent() == null) panel.addView(homePane);
             if (checkPane == null) buildCheck();
             if (checkPane.getParent() == null) panel.addView(checkPane);
             logScroll.setMinimumHeight(dp(230));
@@ -2009,7 +2010,6 @@ final class Overlay {
             efbWeb.destroy();
             efbWeb = null; homePane = null; homeInfo = null;
             efbUrl = ""; efbFora = false; efbFalhou = false;
-            arranged = -1;   // makes arrangeRadio() build the page again
         }
     };
 
